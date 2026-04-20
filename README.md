@@ -27,31 +27,80 @@ A complete pipeline for **nuclei instance segmentation** in histopathology and f
 ## Notebooks Overview
 
 ### 1. `introduction_StarDist.ipynb` — Getting Started
-Demonstrates StarDist capabilities with **pretrained models** on different image types:
-- Fluorescence nuclei segmentation (`2D_versatile_fluo`)
-- Custom fluorescence image segmentation
-- H&E stained image segmentation (`2D_versatile_he`)
-- Star-convex polygon visualization with probability scores
+Demonstrates StarDist capabilities with **pretrained models** on different image types.
+
+**Fluorescence Nuclei Segmentation** — Input image vs. prediction overlay using `2D_versatile_fluo`:
+
+![Fluorescence Segmentation](images/intro_fluo_segmentation.png)
+
+**Custom Fluorescence Image** — Segmentation on a custom fluorescence sample:
+
+![Custom Fluorescence Segmentation](images/intro_fluo_custom_segmentation.png)
+
+**Star-Convex Polygon Visualization** — 32-ray polygons with probability scores (left) and label overlay (right):
+
+![Polygon Visualization](images/intro_polygon_visualization.png)
+
+**H&E Stained Image Segmentation** — Input H&E tissue image vs. predicted nuclei labels using `2D_versatile_he`:
+
+![H&E Segmentation](images/intro_he_segmentation.png)
+
+---
 
 ### 2. `Stardist_TRAIN.ipynb` — Training
-Trains a **custom StarDist2D model** on annotated image–mask pairs:
-- 85/15 train–validation split
-- Data augmentation: random flip/rotation, intensity changes, Gaussian noise
-- Threshold optimization on validation set
-- Evaluation with matching-based metrics (Precision, Recall, F1, Panoptic Quality) across multiple IoU thresholds
+Trains a **custom StarDist2D model** on annotated image–mask pairs.
+
+**Training Data** — Sample input image (left) and corresponding ground truth mask (right):
+
+![Training Data Visualization](images/train_data_visualization.png)
+
+**Predictions vs. Ground Truth** — Model predictions compared to manual labels on validation set:
+
+![Predictions vs GT](images/train_predictions_vs_gt.png)
+
+**Evaluation Metrics** — Precision, Recall, F1, Accuracy, and Panoptic Quality at IoU thresholds 0.1–0.9. Right plot shows TP/FP/FN counts:
+
+![Metrics Plot](images/train_metrics_plot.png)
+
+> At **IoU = 0.5**: Precision = 0.815, Recall = 0.845, F1 = 0.830, Accuracy = 0.709, Panoptic Quality = 0.658
+
+---
 
 ### 3. `Stardist_PREDICT.ipynb` — Inference
-Applies the custom-trained model to segment new images:
-- Prediction on 256×256 patches
-- Prediction on **larger images** with automatic tiling
-- Polygon and label overlay visualizations
+Applies the custom-trained model to segment new images.
+
+**256×256 Patch Prediction** — Instance segmentation mask overlaid on input:
+
+![256x256 Segmentation](images/predict_256_segmentation.png)
+
+**Polygon + Label Overlay** — Star-convex polygons with detection probabilities (left) and colored instance labels (right):
+
+![Polygon Overlay](images/predict_polygon_overlay.png)
+
+**Large Image Segmentation** — StarDist handles tiling automatically for images larger than training patch size:
+
+![Large Image Prediction](images/predict_large_image.png)
+
+---
 
 ### 4. `Segmenting_WSI_using_StarDist.ipynb` — Whole Slide Images
-Segments nuclei in **large whole slide images (WSI)** using block-based processing:
-- Custom normalizer for consistent intensity scaling
-- `predict_instances_big()` with configurable tile size and overlap
-- Morphological analysis: area, equivalent diameter, mean intensity, solidity
-- Statistical visualization of object properties
+Segments nuclei in **large whole slide images (WSI)** using block-based processing.
+
+**WSI Input** — Multi-scale overview of a whole slide H&E image at different zoom levels:
+
+![WSI Input Overview](images/wsi_input_overview.png)
+
+**WSI Segmentation Output** — Instance labels across the entire slide, processed with `predict_instances_big()`:
+
+![WSI Segmentation Labels](images/wsi_segmentation_labels.png)
+
+**Label Colormaps** — Different colormap renderings of the segmented nuclei:
+
+![WSI Label Colormaps](images/wsi_label_colormaps.png)
+
+**Nuclei Area Distribution** — Log-scale histogram of detected nuclei areas from morphological analysis:
+
+![Area Histogram](images/wsi_area_histogram.png)
 
 ---
 
@@ -59,24 +108,59 @@ Segments nuclei in **large whole slide images (WSI)** using block-based processi
 
 ### Inputs
 
-| Type | Description | Format |
-|------|-------------|--------|
-| **Training images** | Raw microscopy image patches | `.tif`, single-channel |
-| **Ground truth masks** | Instance segmentation labels (each nucleus = unique integer) | `.tif` |
-| **Fluorescence images** | Nuclei fluorescence samples | `.jpg` / `.tif` |
-| **H&E images** | Hematoxylin & Eosin stained tissue | `.jpg` |
-| **Whole slide images** | Full pathology slides | `.svs` |
+#### Fluorescence Microscopy Image (`.jpg` / `.tif`)
+<p align="center">
+  <img src="nuclei_fluorescence_sample.jpg" width="400" alt="Fluorescence Input"/>
+</p>
+
+#### H&E Stained Tissue Image (`.jpg`)
+<p align="center">
+  <img src="h-and-e.jpg" width="400" alt="H&E Input"/>
+</p>
+
+#### Training Image + Ground Truth Mask (`.tif`)
+<p align="center">
+  <img src="images/train_data_visualization.png" width="700" alt="Training Data"/>
+</p>
+
+#### Whole Slide Image — Multi-Scale Overview (`.svs`)
+<p align="center">
+  <img src="images/wsi_input_overview.png" width="700" alt="WSI Input"/>
+</p>
+
+---
 
 ### Outputs
 
-| Type | Description |
-|------|-------------|
-| **Instance segmentation masks** | Integer-labeled images where each detected nucleus has a unique ID |
-| **Star-convex polygons** | Polygon coordinates + probability scores per detected object |
-| **Trained model** | Saved weights (`weights_best.h5`), config, and optimized thresholds |
-| **Morphological metrics** | Per-object area, diameter, intensity, solidity (DataFrame) |
-| **Evaluation metrics** | Precision, Recall, F1, Accuracy, Panoptic Quality vs. IoU threshold |
-| **Visualizations** | Label overlays, polygon renderings, metric plots, area histograms |
+#### Instance Segmentation Mask — Colored labels overlaid on input
+<p align="center">
+  <img src="images/predict_256_segmentation.png" width="500" alt="Segmentation Output"/>
+</p>
+
+#### Star-Convex Polygons — 32-ray polygons with probabilities (left) and label overlay (right)
+<p align="center">
+  <img src="images/predict_polygon_overlay.png" width="700" alt="Polygon Output"/>
+</p>
+
+#### Predictions vs. Ground Truth — Validation set comparison
+<p align="center">
+  <img src="images/train_predictions_vs_gt.png" width="700" alt="Predictions vs GT"/>
+</p>
+
+#### Evaluation Metrics — Precision, Recall, F1, Panoptic Quality vs. IoU threshold
+<p align="center">
+  <img src="images/train_metrics_plot.png" width="700" alt="Metrics Output"/>
+</p>
+
+#### WSI Segmentation — Full slide nuclei detection with `predict_instances_big()`
+<p align="center">
+  <img src="images/wsi_segmentation_labels.png" width="700" alt="WSI Segmentation Output"/>
+</p>
+
+#### Morphological Analysis — Nuclei area distribution (log-scale)
+<p align="center">
+  <img src="images/wsi_area_histogram.png" width="500" alt="Area Histogram"/>
+</p>
 
 ---
 
